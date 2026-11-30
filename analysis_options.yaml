@@ -1,0 +1,33 @@
+# Base recomendada pela disciplina (aulas 3 e 4) + regras que cobram as boas práticas vistas em aula.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true # nada de dynamic virando tipo sem um `as` explícito
+    strict-raw-types: true # List e Map sempre com o tipo dos elementos
+  errors:
+    unused_import: error
+    unawaited_futures: warning
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+
+formatter:
+  page_width: 120
+  trailing_commas: preserve
+
+linter:
+  rules:
+    - always_declare_return_types
+    - always_use_package_imports
+    - avoid_print # use debugPrint
+    - avoid_void_async
+    - prefer_const_constructors
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - prefer_final_locals
+    - prefer_single_quotes
+    - unawaited_futures # pega `await` esquecido
+    - use_build_context_synchronously
+    - use_key_in_widget_constructors

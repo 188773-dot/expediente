@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O ícone da notificação é referenciado só pelo código Dart; isto impede que a compilação de
+     release o remova como "recurso não usado". -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_notificacao" />
