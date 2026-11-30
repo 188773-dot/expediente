@@ -109,13 +109,14 @@ void main() {
     );
     await noDomingo.montar(tester);
     expect(find.text('Trabalhando'), findsOneWidget);
-    expect(find.text('Fim do expediente'), findsNothing);
+    expect(find.textContaining('Expediente termina às'), findsNothing);
+    expect(find.textContaining('Em casa por volta'), findsNothing);
 
     // Dia útil em andamento: o card aparece.
     final naQuinta = AppDeTeste(perfil: comCasa, batidas: batidasNoDia(quinta, ['08:00']));
     await tester.pumpWidget(const SizedBox());
     await naQuinta.montar(tester);
-    expect(find.text('Fim do expediente'), findsOneWidget);
+    expect(find.textContaining('Expediente termina às'), findsOneWidget);
     await tester.pump(const Duration(seconds: 11)); // deixa terminar os temporizadores dos dois apps
   });
 
@@ -138,7 +139,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3)); // volta sozinho
     await tester.pumpAndSettle();
     expect(find.text('Trabalhando'), findsOneWidget);
-    expect(find.text('Sua jornada fecha às 18h48'), findsOneWidget);
+    expect(find.text('Fecha às 18h48'), findsOneWidget);
     expect(t.ponto.batidas.single.origem, OrigemBatida.semVerificacao);
   });
 

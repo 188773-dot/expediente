@@ -11,6 +11,7 @@ import 'package:expediente/estado/ponto_controller.dart';
 import 'package:expediente/estado/relogio.dart';
 import 'package:expediente/telas/estrutura.dart';
 import 'package:expediente/widgets/comuns.dart';
+import 'package:expediente/widgets/visuais.dart';
 
 enum _Visao { lista, calendario }
 
@@ -59,31 +60,20 @@ class _TelaHistoricoState extends State<TelaHistorico> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espaco.p),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: 'Mês anterior',
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () => setState(() => _mes = _mes.somarMeses(-1)),
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(formatarMesAno(_mes), style: Theme.of(context).textTheme.titleMedium),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [const Text('Saldo do mês: '), TextoSaldo(saldoDoMes)],
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Próximo mês',
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: podeAvancar ? () => setState(() => _mes = _mes.somarMeses(1)) : null,
-                ),
-              ],
+            padding: const EdgeInsets.symmetric(horizontal: Espaco.m),
+            child: SeletorMes(
+              titulo: formatarMesAno(_mes),
+              cor: AbaApp.historico.cor,
+              subtitulo: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text('Saldo do mês: '),
+                  PilulaSaldo(formatarSaldo(saldoDoMes), cor: Theme.of(context).colorScheme.doSaldo(saldoDoMes)),
+                ],
+              ),
+              aoVoltar: () => setState(() => _mes = _mes.somarMeses(-1)),
+              aoAvancar: podeAvancar ? () => setState(() => _mes = _mes.somarMeses(1)) : null,
             ),
           ),
           Padding(
@@ -127,7 +117,13 @@ class _Lista extends StatelessWidget {
           final ajustado = dia.batidas.any((b) => b.foiAjustada || !b.verificada);
           return ListTile(
             onTap: () => context.go(Rotas.dia(dia.data)),
-            leading: CircleAvatar(child: Text('${dia.data.day}')),
+            leading: CircleAvatar(
+              backgroundColor: AbaApp.historico.cor.withValues(alpha: dia.previsto == 0 ? 0.06 : 0.14),
+              child: Text(
+                '${dia.data.day}',
+                style: TextStyle(color: AbaApp.historico.cor, fontWeight: FontWeight.w700),
+              ),
+            ),
             title: Text(
               '${nomesDiasSemana[dia.data.weekday]}${dia.feriado ? ' · feriado' : ''}'
               '${dia.situacao == SituacaoDia.presumido ? ' · antes do app' : ''}',
@@ -142,14 +138,16 @@ class _Lista extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(formatarDuracao(dia.trabalhado)),
+                Text(formatarDuracao(dia.trabalhado), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (dia.alertas.isNotEmpty)
-                      Icon(Icons.warning_amber_rounded, size: 14, color: Theme.of(context).colorScheme.atencao),
-                    if (ajustado) const Icon(Icons.edit_note, size: 14),
-                    TextoSaldo(dia.saldo, estilo: Theme.of(context).textTheme.bodySmall),
+                      Icon(Icons.warning_amber_rounded, size: 16, color: Theme.of(context).colorScheme.atencao),
+                    if (ajustado) const Icon(Icons.edit_note, size: 16),
+                    const SizedBox(width: 2),
+                    PilulaSaldo(formatarSaldo(dia.saldo), cor: Theme.of(context).colorScheme.doSaldo(dia.saldo)),
                   ],
                 ),
               ],

@@ -80,9 +80,10 @@ final class AnalisadorFacial {
     final rosto = rostos.single;
     final menorLado = imagem.width < imagem.height ? imagem.width : imagem.height;
     if (rosto.boundingBox.width < menorLado * 0.3) return const RostoInadequado('Aproxime o rosto.');
-    if ((rosto.headEulerAngleY ?? 0).abs() > 12) return const RostoInadequado('Olhe de frente para a câmera.');
-    if ((rosto.headEulerAngleZ ?? 0).abs() > 12) return const RostoInadequado('Endireite a cabeça.');
-    if ((rosto.headEulerAngleX ?? 0).abs() > 15) return const RostoInadequado('Mantenha o celular na altura do rosto.');
+    // Tolerâncias pensadas para webcam de notebook, que quase nunca fica bem de frente para o rosto.
+    if ((rosto.headEulerAngleY ?? 0).abs() > 18) return const RostoInadequado('Olhe de frente para a câmera.');
+    if ((rosto.headEulerAngleZ ?? 0).abs() > 15) return const RostoInadequado('Endireite a cabeça.');
+    if ((rosto.headEulerAngleX ?? 0).abs() > 22) return const RostoInadequado('Deixe a câmera na altura do rosto.');
 
     List<Ponto>? pontosDe(FaceContourType tipo) => rosto.contours[tipo]?.points
         .map((p) => (x: p.x.toDouble(), y: p.y.toDouble()))

@@ -59,11 +59,13 @@ class _TelaGraficosState extends State<TelaGraficos> {
           CartaoSecao(
             titulo: 'Horas extras por dia',
             icone: Icons.more_time,
+            cor: AbaApp.graficos.cor,
             child: _GraficoExtras(dias: dias, periodo: _periodo),
           ),
           CartaoSecao(
             titulo: ponto.perfil.contrato.bancoDeHoras ? 'Banco de horas' : 'Saldo de horas acumulado',
             icone: Icons.savings_outlined,
+            cor: AbaApp.graficos.cor,
             acao: TextoSaldo(banco.saldo, estilo: Theme.of(context).textTheme.titleSmall),
             aoTocar: () => context.go(Rotas.direitos),
             child: banco.evolucao.length < 2
@@ -73,6 +75,7 @@ class _TelaGraficosState extends State<TelaGraficos> {
           CartaoSecao(
             titulo: 'Horas trabalhadas nos últimos 12 meses',
             icone: Icons.grid_on,
+            cor: AbaApp.graficos.cor,
             child: _MapaDeCalor(dias: ano, primeiroRegistro: primeiroRegistro),
           ),
         ],
@@ -91,8 +94,8 @@ class _GraficoExtras extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final cor50 = tema.colorScheme.primary;
-    final cor100 = tema.colorScheme.tertiary;
+    const cor50 = Marca.verdeAgua;
+    const cor100 = Marca.terracota;
     final total50 = dias.fold(0, (s, d) => s + d.extras50);
     final total100 = dias.fold(0, (s, d) => s + d.extras100);
     final maximo = dias.map((d) => d.extras).fold(0, math.max);
@@ -255,10 +258,10 @@ class _GraficoBanco extends StatelessWidget {
           lineBarsData: [
             LineChartBarData(
               spots: [for (final (i, p) in pontos.indexed) FlSpot(i.toDouble(), p.saldo / 60)],
-              color: tema.colorScheme.primary,
+              color: Marca.azul,
               barWidth: 2,
               dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(show: true, color: tema.colorScheme.primary.withValues(alpha: 0.12)),
+              belowBarData: BarAreaData(show: true, color: Marca.azul.withValues(alpha: 0.14)),
             ),
           ],
         ),
@@ -300,7 +303,7 @@ class _MapaDeCalor extends StatelessWidget {
                 dias: dias,
                 primeiroRegistro: primeiroRegistro,
                 vazio: cores.surfaceContainerHighest,
-                cor: cores.primary,
+                cor: Marca.verdeAgua,
               ),
             ),
           ),
@@ -315,7 +318,7 @@ class _MapaDeCalor extends StatelessWidget {
                 width: _celula,
                 height: _celula,
                 decoration: BoxDecoration(
-                  color: n == 0 ? cores.surfaceContainerHighest : Color.lerp(cores.surfaceContainerHighest, cores.primary, n),
+                  color: n == 0 ? cores.surfaceContainerHighest : Color.lerp(cores.surfaceContainerHighest, Marca.verdeAgua, n),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),

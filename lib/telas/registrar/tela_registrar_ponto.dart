@@ -43,7 +43,8 @@ class _TelaRegistrarPontoState extends State<TelaRegistrarPonto> {
         final etapa = verificacao.observar(assinatura, olhosAbertos);
         setState(() => _dica = switch (etapa) {
               .conferindo => 'Conferindo… (tentativa ${verificacao.falhas + 1} de ${verificacao.maximoDeFalhas})',
-              .pisque => 'Agora pisque os olhos.',
+              // Feche por um instante: em aparelhos lentos, uma piscada rápida pode cair entre dois quadros.
+              .pisque => 'Agora feche os olhos por um instante e abra de novo.',
               .confirmado => 'Rosto confirmado!',
               .esgotado => 'Não consegui confirmar o rosto.',
             });

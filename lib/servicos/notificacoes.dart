@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -43,6 +44,7 @@ final class NotificacoesLocais implements Notificacoes {
     importance: Importance.high,
     priority: Priority.high,
     category: AndroidNotificationCategory.reminder,
+    color: Color(0xFF2A9D8F), // verde-água da marca
   );
   static const _detalhes = NotificationDetails(android: _canal, iOS: DarwinNotificationDetails());
 

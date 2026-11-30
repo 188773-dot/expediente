@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ícone adaptável do Expediente (Android 8+): relógio de ponto branco sobre o azul do app. -->
+<!-- Ícone adaptável do Expediente (Android 8+): "E" branco sobre gradiente verde-água/petróleo. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background" />
+    <background android:drawable="@drawable/ic_launcher_fundo" />
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monocromatico" />
 </adaptive-icon>

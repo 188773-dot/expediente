@@ -13,6 +13,7 @@ import 'package:expediente/estado/ponto_controller.dart';
 import 'package:expediente/estado/relogio.dart';
 import 'package:expediente/telas/estrutura.dart';
 import 'package:expediente/widgets/comuns.dart';
+import 'package:expediente/widgets/visuais.dart';
 
 /// Regras e direitos: banco de horas com vencimentos, feriados do ano e situação das férias.
 class TelaDireitos extends StatelessWidget {
@@ -26,24 +27,105 @@ class TelaDireitos extends StatelessWidget {
     final hoje = agora.somenteData;
     final perfil = ponto.perfil;
 
+    final listaFeriados = [...feriados.doAno(hoje.year), ...feriados.doAno(hoje.year + 1)];
+    final periodos = periodosDeFerias(admissao: perfil.contrato.admissao, hoje: hoje, gozadas: perfil.feriasGozadas);
+
     return Scaffold(
       appBar: AppBar(title: const Text('Direitos'), actions: const [BotaoAjustes()]),
       body: ListaDeCartoes(
         rodape: Espaco.g,
         children: [
-          _CartaoBanco(ponto: ponto, agora: agora),
-          _CartaoFeriados(
-            feriados: [...feriados.doAno(hoje.year), ...feriados.doAno(hoje.year + 1)],
-            hoje: hoje,
+          _ResumoDireitos(
+            proximoFeriado: listaFeriados.where((f) => !f.data.isBefore(hoje)).firstOrNull,
+            ferias: _maisUrgente(periodos, hoje),
+            ponto: ponto,
+            agora: agora,
           ),
-          _CartaoFerias(periodos: periodosDeFerias(
-            admissao: perfil.contrato.admissao,
-            hoje: hoje,
-            gozadas: perfil.feriasGozadas,
-          ), hoje: hoje),
+          _CartaoFeriados(feriados: listaFeriados, hoje: hoje),
+          _CartaoFerias(periodos: periodos, hoje: hoje),
+          if (perfil.contrato.bancoDeHoras) _CartaoBanco(ponto: ponto, agora: agora),
           const _CartaoRegras(),
         ],
       ),
+    );
+  }
+
+  /// A situação de férias que mais pede atenção: vencida > prazo estourando > disponível > em aquisição.
+  static SituacaoFerias? _maisUrgente(List<PeriodoFerias> periodos, DateTime hoje) {
+    final situacoes = periodos.map((p) => p.situacao(hoje)).where((s) => s is! Gozada).toList();
+    int prioridade(SituacaoFerias s) => switch (s) {
+          Vencida() => 0,
+          PrazoEstourando() => 1,
+          Disponivel() => 2,
+          EmAquisicao() => 3,
+          Gozada() => 4,
+        };
+    situacoes.sort((a, b) => prioridade(a).compareTo(prioridade(b)));
+    return situacoes.firstOrNull;
+  }
+}
+
+/// Três números no topo: próximo feriado, férias e banco de horas.
+class _ResumoDireitos extends StatelessWidget {
+  const _ResumoDireitos({
+    required this.proximoFeriado,
+    required this.ferias,
+    required this.ponto,
+    required this.agora,
+  });
+
+  final Feriado? proximoFeriado;
+  final SituacaoFerias? ferias;
+  final PontoController ponto;
+  final DateTime agora;
+
+  @override
+  Widget build(BuildContext context) {
+    final hoje = agora.somenteData;
+    final feriado = proximoFeriado;
+    final bancoAtivo = ponto.perfil.contrato.bancoDeHoras;
+    return LinhaDeIndicadores(
+      children: [
+        IndicadorResumo(
+          icone: Icons.celebration_outlined,
+          rotulo: 'Próximo feriado',
+          valor: switch (feriado == null ? null : hoje.diasAte(feriado.data)) {
+            null => '—',
+            0 => 'Hoje',
+            1 => 'Amanhã',
+            final n => 'Em $n dias',
+          },
+          detalhe: feriado?.nome,
+          cor: Marca.areia,
+        ),
+        IndicadorResumo(
+          icone: Icons.beach_access_outlined,
+          rotulo: 'Férias',
+          valor: switch (ferias) {
+            Vencida() => 'Vencidas',
+            PrazoEstourando() => 'Tire já',
+            Disponivel(:final limite) => 'Até ${formatarDiaMes(limite)}',
+            EmAquisicao(:final dias) => 'Em $dias dias',
+            Gozada() || null => 'Em dia',
+          },
+          detalhe: switch (ferias) {
+            Vencida() => 'Pagas em dobro',
+            PrazoEstourando() => 'Prazo acabando',
+            Disponivel() => 'Prazo para começar',
+            EmAquisicao() => 'Para ter direito',
+            Gozada() || null => null,
+          },
+          cor: Marca.azul,
+        ),
+        IndicadorResumo(
+          icone: Icons.savings_outlined,
+          rotulo: 'Banco de horas',
+          valor: bancoAtivo ? formatarSaldo(ponto.banco(agora).saldo) : 'Não usa',
+          detalhe: bancoAtivo ? null : 'Extras pagas',
+          cor: Marca.verdeAgua,
+          aoTocar: bancoAtivo ? null : () => context.push(Rotas.ajustesSecao(.contrato)),
+        ),
+      ],
     );
   }
 }
@@ -61,6 +143,7 @@ class _CartaoBanco extends StatelessWidget {
       return CartaoSecao(
         titulo: 'Banco de horas',
         icone: Icons.savings_outlined,
+        cor: Marca.verdeAgua,
         aoTocar: () => context.push(Rotas.ajustesSecao(.contrato)),
         child: const Text('Seu contrato está como "extras pagas". Se a empresa usa banco de horas, ative em '
             'Ajustes > Contrato para ver créditos e vencimentos.'),
@@ -72,6 +155,7 @@ class _CartaoBanco extends StatelessWidget {
     return CartaoSecao(
       titulo: 'Banco de horas',
       icone: Icons.savings_outlined,
+      cor: Marca.verdeAgua,
       acao: TextoSaldo(banco.saldo, estilo: tema.textTheme.titleMedium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,12 +191,13 @@ class _CartaoFeriados extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final proximos = feriados.where((f) => !f.data.isBefore(hoje)).take(10).toList();
+    final proximos = feriados.where((f) => !f.data.isBefore(hoje)).take(6).toList();
     final tema = Theme.of(context);
     final proximo = proximos.firstOrNull;
     return CartaoSecao(
       titulo: 'Próximos feriados',
       icone: Icons.celebration_outlined,
+      cor: Marca.areia,
       acao: TextButton(
         onPressed: () => context.push(Rotas.ajustesSecao(.feriados)),
         child: const Text('Locais'),
@@ -120,23 +205,30 @@ class _CartaoFeriados extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (proximo != null)
+          // A contagem de dias já está no resumo do topo; aqui só o aviso de hoje e amanhã.
+          if (proximo != null && hoje.diasAte(proximo.data) <= 1) ...[
             Text(
-              switch (hoje.diasAte(proximo.data)) {
-                0 => 'Hoje é feriado: ${proximo.nome}!',
-                1 => 'Amanhã é feriado: ${proximo.nome}',
-                final n => 'Faltam $n dias para ${proximo.nome}',
-              },
+              hoje.diasAte(proximo.data) == 0
+                  ? 'Hoje é feriado: ${proximo.nome}!'
+                  : 'Amanhã é feriado: ${proximo.nome}',
               style: tema.textTheme.titleMedium,
             ),
-          const SizedBox(height: Espaco.p),
+            const SizedBox(height: Espaco.p),
+          ],
           for (final f in proximos)
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
               leading: CircleAvatar(
-                backgroundColor: f.pertoDoFimDeSemana ? tema.colorScheme.tertiaryContainer : null,
-                child: Text('${f.data.day}'),
+                // Feriado colado no fim de semana ganha a cor de destaque.
+                backgroundColor: (f.pertoDoFimDeSemana ? Marca.terracota : Marca.areia).withValues(alpha: 0.18),
+                child: Text(
+                  '${f.data.day}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: f.pertoDoFimDeSemana ? Marca.terracotaForte : const Color(0xFF9A6511),
+                  ),
+                ),
               ),
               title: Text(f.nome),
               subtitle: Text([
@@ -169,6 +261,7 @@ class _CartaoFerias extends StatelessWidget {
     return CartaoSecao(
       titulo: 'Férias',
       icone: Icons.beach_access_outlined,
+      cor: Marca.azul,
       acao: TextButton(onPressed: () => context.go(Rotas.ferias), child: const Text('Simular')),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,6 +320,7 @@ class _CartaoRegras extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CartaoSecao(
         titulo: 'Regras da CLT, resumidas',
+        cor: Marca.lavanda,
         icone: Icons.menu_book_outlined,
         child: Column(
           children: [

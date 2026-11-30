@@ -2,16 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'package:expediente/core/tema.dart';
 import 'package:expediente/dominio/formatos.dart';
+import 'package:expediente/widgets/visuais.dart';
 
-/// Cartão com título e conteúdo, usado em todas as telas.
+/// Cartão com título e conteúdo, usado em todas as telas. [cor] é a cor da aba (no ícone).
 class CartaoSecao extends StatelessWidget {
-  const CartaoSecao({super.key, this.titulo, this.icone, this.acao, required this.child, this.aoTocar});
+  const CartaoSecao({super.key, this.titulo, this.icone, this.acao, required this.child, this.aoTocar, this.cor});
 
   final String? titulo;
   final IconData? icone;
   final Widget? acao;
   final Widget child;
   final VoidCallback? aoTocar;
+  final Color? cor;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +30,16 @@ class CartaoSecao extends StatelessWidget {
                 Row(
                   children: [
                     if (icone != null) ...[
-                      Icon(icone, size: 20, color: tema.colorScheme.primary),
-                      const SizedBox(width: Espaco.p),
+                      IconeColorido(icone!, cor: cor ?? tema.colorScheme.primary, tamanho: 30),
+                      const SizedBox(width: 10),
                     ],
-                    Expanded(child: Text(titulo!, style: tema.textTheme.titleSmall)),
+                    Expanded(
+                      child: Text(titulo!, style: tema.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
                     ?acao,
                   ],
                 ),
-                const SizedBox(height: Espaco.p),
+                const SizedBox(height: 10),
               ],
               child,
             ],
