@@ -107,10 +107,13 @@ class _GraficoExtras extends StatelessWidget {
       children: [
         Text('Total: ${formatarDuracao(total50 + total100)}', style: tema.textTheme.headlineSmall),
         const SizedBox(height: Espaco.p),
-        Wrap(spacing: Espaco.m, children: [
-          _ItemLegenda(cor: cor50, texto: 'Dia útil (50%) · ${formatarDuracao(total50)}'),
-          _ItemLegenda(cor: cor100, texto: 'Descanso/feriado (100%) · ${formatarDuracao(total100)}'),
-        ]),
+        Wrap(
+          spacing: Espaco.m,
+          children: [
+            _ItemLegenda(cor: cor50, texto: 'Dia útil (50%) · ${formatarDuracao(total50)}'),
+            _ItemLegenda(cor: cor100, texto: 'Descanso/feriado (100%) · ${formatarDuracao(total100)}'),
+          ],
+        ),
         const SizedBox(height: Espaco.m),
         SizedBox(
           height: 180,
@@ -144,8 +147,10 @@ class _GraficoExtras extends StatelessWidget {
                     showTitles: true,
                     reservedSize: 28,
                     interval: 1,
-                    getTitlesWidget: (valor, meta) =>
-                        SideTitleWidget(meta: meta, child: Text('${valor.toInt()}h', style: tema.textTheme.labelSmall)),
+                    getTitlesWidget: (valor, meta) => SideTitleWidget(
+                      meta: meta,
+                      child: Text('${valor.toInt()}h', style: tema.textTheme.labelSmall),
+                    ),
                   ),
                 ),
                 bottomTitles: AxisTitles(
@@ -157,7 +162,11 @@ class _GraficoExtras extends StatelessWidget {
                       return SideTitleWidget(
                         meta: meta,
                         child: Text(
-                          !mostrar ? '' : (periodo == _Periodo.semana ? nomesDiasSemana[dia.weekday]!.substring(0, 3) : '${dia.day}'),
+                          !mostrar
+                              ? ''
+                              : (periodo == _Periodo.semana
+                                    ? nomesDiasSemana[dia.weekday]!.substring(0, 3)
+                                    : '${dia.day}'),
                           style: tema.textTheme.labelSmall,
                         ),
                       );
@@ -180,7 +189,11 @@ class _GraficoExtras extends StatelessWidget {
                           // 2px de "respiro" entre os segmentos, na cor da superfície.
                           if (dia.extras100 > 0 && dia.extras50 > 0)
                             BarChartRodStackItem(dia.extras50 / 60, dia.extras50 / 60 + 0.03, tema.colorScheme.surface),
-                          BarChartRodStackItem(dia.extras50 / 60 + (dia.extras50 > 0 ? 0.03 : 0), dia.extras / 60, cor100),
+                          BarChartRodStackItem(
+                            dia.extras50 / 60 + (dia.extras50 > 0 ? 0.03 : 0),
+                            dia.extras / 60,
+                            cor100,
+                          ),
                         ],
                       ),
                     ],
@@ -204,8 +217,23 @@ class _GraficoBanco extends StatelessWidget {
     final tema = Theme.of(context);
     final pontos = evolucao.length > 120 ? evolucao.sublist(evolucao.length - 120) : evolucao;
     final valores = pontos.map((p) => p.saldo / 60);
-    final minimo = math.min(0.0, valores.reduce(math.min)).floorToDouble();
-    final maximo = math.max(1.0, valores.reduce(math.max)).ceilToDouble();
+    // Eixo em passos "redondos" (1, 2, 5, 10, 20… horas), com no máximo 4 faixas. O mínimo e o
+    // máximo caem em múltiplos do passo, para os rótulos das pontas não ficarem um sobre o outro.
+    final menor = math.min(0.0, valores.reduce(math.min));
+    final maior = math.max(1.0, valores.reduce(math.max));
+    final passo = [
+      1,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100,
+      200,
+      500,
+    ].firstWhere((p) => (maior - menor) / p <= 4, orElse: () => 1000).toDouble();
+    final minimo = (menor / passo).floorToDouble() * passo;
+    final maximo = (maior / passo).ceilToDouble() * passo;
     return SizedBox(
       height: 180,
       child: LineChart(
@@ -249,9 +277,12 @@ class _GraficoBanco extends StatelessWidget {
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 32,
-                getTitlesWidget: (v, meta) =>
-                    SideTitleWidget(meta: meta, child: Text('${v.toInt()}h', style: tema.textTheme.labelSmall)),
+                reservedSize: 44,
+                interval: passo,
+                getTitlesWidget: (v, meta) => SideTitleWidget(
+                  meta: meta,
+                  child: Text('${v.toInt()}h', style: tema.textTheme.labelSmall, maxLines: 1, softWrap: false),
+                ),
               ),
             ),
           ),
@@ -318,7 +349,9 @@ class _MapaDeCalor extends StatelessWidget {
                 width: _celula,
                 height: _celula,
                 decoration: BoxDecoration(
-                  color: n == 0 ? cores.surfaceContainerHighest : Color.lerp(cores.surfaceContainerHighest, Marca.verdeAgua, n),
+                  color: n == 0
+                      ? cores.surfaceContainerHighest
+                      : Color.lerp(cores.surfaceContainerHighest, Marca.verdeAgua, n),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -349,7 +382,13 @@ class _PintorMapa extends CustomPainter {
       final linha = posicao % 7;
       final horas = dia.data.isBefore(primeiroRegistro) ? 0 : dia.trabalhado / 60;
       // 4 degraus: até 4h, 8h, 10h, mais.
-      final nivel = switch (horas) { <= 0 => 0.0, < 4 => 0.25, < 8 => 0.5, < 10 => 0.75, _ => 1.0 };
+      final nivel = switch (horas) {
+        <= 0 => 0.0,
+        < 4 => 0.25,
+        < 8 => 0.5,
+        < 10 => 0.75,
+        _ => 1.0,
+      };
       tinta.color = nivel == 0 ? vazio : Color.lerp(vazio, cor, nivel)!;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -374,11 +413,15 @@ class _ItemLegenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 10, height: 10, decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(width: 4),
-          Flexible(child: Text(texto, style: Theme.of(context).textTheme.bodySmall)),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(2)),
+      ),
+      const SizedBox(width: 4),
+      Flexible(child: Text(texto, style: Theme.of(context).textTheme.bodySmall)),
+    ],
+  );
 }

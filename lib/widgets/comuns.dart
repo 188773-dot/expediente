@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:expediente/core/tema.dart';
@@ -95,12 +97,12 @@ class TextoSaldo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        formatarSaldo(minutos),
-        style: (estilo ?? DefaultTextStyle.of(context).style).copyWith(
-          color: Theme.of(context).colorScheme.doSaldo(minutos),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      );
+    formatarSaldo(minutos),
+    style: (estilo ?? DefaultTextStyle.of(context).style).copyWith(
+      color: Theme.of(context).colorScheme.doSaldo(minutos),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
 }
 
 /// Aviso (texto com ícone) para alertas da CLT e mensagens de atenção.
@@ -170,18 +172,24 @@ class ListaDeCartoes extends StatelessWidget {
   final double rodape;
 
   @override
-  Widget build(BuildContext context) => ListView.separated(
-        padding: EdgeInsets.fromLTRB(Espaco.m, Espaco.p, Espaco.m, rodape),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, limites) {
+      // Em telas largas (tablet), os cartões ficam numa coluna central; a rolagem continua na
+      // tela toda. No celular, a margem é a de sempre.
+      final lateral = math.max(Espaco.m, (limites.maxWidth - larguraMaximaConteudo) / 2);
+      return ListView.separated(
+        padding: EdgeInsets.fromLTRB(lateral, Espaco.p, lateral, rodape),
         itemCount: children.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (_, i) => children[i],
       );
+    },
+  );
 }
 
-void mostrarMensagem(BuildContext context, String texto) =>
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(texto)));
+void mostrarMensagem(BuildContext context, String texto) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(texto)));
 
 Future<bool> confirmar(
   BuildContext context, {

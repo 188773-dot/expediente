@@ -246,3 +246,45 @@ class LinhaDeIndicadores extends StatelessWidget {
         ),
       );
 }
+
+/// A marca do app (o "E" do ícone), usada no topo da barra lateral em telas largas.
+class MarcaExpediente extends StatelessWidget {
+  const MarcaExpediente({super.key, this.tamanho = 44});
+
+  final double tamanho;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: tamanho,
+        height: tamanho,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(tamanho * 0.28),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Marca.verdeAgua, Marca.petroleo],
+          ),
+        ),
+        child: Text(
+          'E',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: tamanho * 0.5),
+        ),
+      );
+}
+
+/// Limita a largura do conteúdo em telas largas e o centraliza (no celular não muda nada).
+class LarguraDeLeitura extends StatelessWidget {
+  const LarguraDeLeitura({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: larguraMaximaConteudo),
+          child: child,
+        ),
+      );
+}

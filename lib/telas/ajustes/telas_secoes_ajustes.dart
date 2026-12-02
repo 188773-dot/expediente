@@ -20,6 +20,7 @@ import 'package:expediente/estado/relogio.dart';
 import 'package:expediente/estado/rosto_controller.dart';
 import 'package:expediente/telas/ajustes/formularios.dart';
 import 'package:expediente/widgets/comuns.dart';
+import 'package:expediente/widgets/visuais.dart';
 
 enum SecaoAjustes {
   contrato('Contrato', Icons.badge_outlined),
@@ -51,21 +52,23 @@ class TelaSecaoAjustes extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(secao.titulo)),
-      body: ListView(
-        padding: const EdgeInsets.all(Espaco.m),
-        children: [
-          switch (secao) {
-            .contrato => FormContrato(perfil: perfil, aoMudar: salvar, mostrarFerias: true),
-            .jornada => FormJornada(perfil: perfil, aoMudar: salvar),
-            .enderecos => FormEnderecos(perfil: perfil, aoMudar: salvar),
-            .feriados => _FeriadosLocais(perfil: perfil, aoMudar: salvar),
-            .lembretes => _Lembretes(perfil: perfil, aoMudar: salvar),
-            .tabelas => _Tabelas(perfil: perfil, aoMudar: salvar),
-            .rosto => const _Rosto(),
-            .backup => const _Backup(),
-            .demonstracao => const _Demonstracao(),
-          },
-        ],
+      body: LarguraDeLeitura(
+        child: ListView(
+          padding: const EdgeInsets.all(Espaco.m),
+          children: [
+            switch (secao) {
+              .contrato => FormContrato(perfil: perfil, aoMudar: salvar, mostrarFerias: true),
+              .jornada => FormJornada(perfil: perfil, aoMudar: salvar),
+              .enderecos => FormEnderecos(perfil: perfil, aoMudar: salvar),
+              .feriados => _FeriadosLocais(perfil: perfil, aoMudar: salvar),
+              .lembretes => _Lembretes(perfil: perfil, aoMudar: salvar),
+              .tabelas => _Tabelas(perfil: perfil, aoMudar: salvar),
+              .rosto => const _Rosto(),
+              .backup => const _Backup(),
+              .demonstracao => const _Demonstracao(),
+            },
+          ],
+        ),
       ),
     );
   }
@@ -86,33 +89,37 @@ class _FeriadosLocais extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('Os feriados nacionais entram sozinhos. Inclua aqui os do seu estado e da sua cidade '
-              '(ex.: aniversário da cidade, padroeiro).'),
-          const SizedBox(height: Espaco.m),
-          if (perfil.feriadosLocais.isEmpty) const Text('Nenhum feriado local.'),
-          for (final (i, f) in perfil.feriadosLocais.indexed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.event),
-              title: Text(f.nome),
-              subtitle: Text('${f.dia.toString().padLeft(2, '0')}/${f.mes.toString().padLeft(2, '0')}'
-                  '${f.ano == null ? ' · todo ano' : '/${f.ano} · só neste ano'}'),
-              trailing: IconButton(
-                tooltip: 'Remover',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => aoMudar(perfil.copyWith(feriadosLocais: [...perfil.feriadosLocais]..removeAt(i))),
-              ),
-            ),
-          const SizedBox(height: Espaco.m),
-          FilledButton.tonalIcon(
-            onPressed: () => _adicionar(context),
-            icon: const Icon(Icons.add),
-            label: const Text('Adicionar feriado'),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text(
+        'Os feriados nacionais entram sozinhos. Inclua aqui os do seu estado e da sua cidade '
+        '(ex.: aniversário da cidade, padroeiro).',
+      ),
+      const SizedBox(height: Espaco.m),
+      if (perfil.feriadosLocais.isEmpty) const Text('Nenhum feriado local.'),
+      for (final (i, f) in perfil.feriadosLocais.indexed)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.event),
+          title: Text(f.nome),
+          subtitle: Text(
+            '${f.dia.toString().padLeft(2, '0')}/${f.mes.toString().padLeft(2, '0')}'
+            '${f.ano == null ? ' · todo ano' : '/${f.ano} · só neste ano'}',
           ),
-        ],
-      );
+          trailing: IconButton(
+            tooltip: 'Remover',
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => aoMudar(perfil.copyWith(feriadosLocais: [...perfil.feriadosLocais]..removeAt(i))),
+          ),
+        ),
+      const SizedBox(height: Espaco.m),
+      FilledButton.tonalIcon(
+        onPressed: () => _adicionar(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Adicionar feriado'),
+      ),
+    ],
+  );
 }
 
 class _DialogoFeriado extends StatefulWidget {
@@ -135,52 +142,57 @@ class _DialogoFeriadoState extends State<_DialogoFeriado> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Feriado local'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _nome,
-              autofocus: true,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Nome'),
-              onChanged: (_) => setState(() {}),
-            ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Data'),
-              trailing: Text(formatarData(_data)),
-              onTap: () async {
-                final d = await showDatePicker(
-                  context: context,
-                  initialDate: _data,
-                  firstDate: DateTime(_data.year - 1),
-                  lastDate: DateTime(_data.year + 2),
-                );
-                if (d != null) setState(() => _data = d);
-              },
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Repete todo ano'),
-              value: _todoAno,
-              onChanged: (v) => setState(() => _todoAno = v ?? true),
-            ),
-          ],
+    title: const Text('Feriado local'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          controller: _nome,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(labelText: 'Nome'),
+          onChanged: (_) => setState(() {}),
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(
-            onPressed: _nome.text.trim().isEmpty
-                ? null
-                : () => Navigator.pop(
-                      context,
-                      FeriadoLocal(dia: _data.day, mes: _data.month, ano: _todoAno ? null : _data.year, nome: _nome.text.trim()),
-                    ),
-            child: const Text('Adicionar'),
-          ),
-        ],
-      );
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Data'),
+          trailing: Text(formatarData(_data)),
+          onTap: () async {
+            final d = await showDatePicker(
+              context: context,
+              initialDate: _data,
+              firstDate: DateTime(_data.year - 1),
+              lastDate: DateTime(_data.year + 2),
+            );
+            if (d != null) setState(() => _data = d);
+          },
+        ),
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Repete todo ano'),
+          value: _todoAno,
+          onChanged: (v) => setState(() => _todoAno = v ?? true),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+      FilledButton(
+        onPressed: _nome.text.trim().isEmpty
+            ? null
+            : () => Navigator.pop(
+                context,
+                FeriadoLocal(
+                  dia: _data.day,
+                  mes: _data.month,
+                  ano: _todoAno ? null : _data.year,
+                  nome: _nome.text.trim(),
+                ),
+              ),
+        child: const Text('Adicionar'),
+      ),
+    ],
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -198,7 +210,9 @@ class _Lembretes extends StatelessWidget {
     Widget minutos(int valor, ValueChanged<int> aoEscolher, {List<int> opcoes = const [5, 10, 15, 30, 60]}) =>
         DropdownButton<int>(
           value: valor,
-          items: [for (final o in {...opcoes, valor}.toList()..sort()) DropdownMenuItem(value: o, child: Text('$o min'))],
+          items: [
+            for (final o in {...opcoes, valor}.toList()..sort()) DropdownMenuItem(value: o, child: Text('$o min')),
+          ],
           onChanged: (v) => v == null ? null : aoEscolher(v),
         );
     final plano = context.read<Dependencias>().sincronizador.planejar(context.read<Relogio>().agora());
@@ -210,7 +224,9 @@ class _Lembretes extends StatelessWidget {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Entrada esquecida'),
-          subtitle: Text('Depois do horário habitual de entrada (${formatarMinutosDoDia(context.read<PontoController>().entradaHabitualMinutos)})'),
+          subtitle: Text(
+            'Depois do horário habitual de entrada (${formatarMinutosDoDia(context.read<PontoController>().entradaHabitualMinutos)})',
+          ),
           value: l.entradaEsquecida,
           onChanged: (v) => mudar(l.copyWith(entradaEsquecida: v)),
         ),
@@ -393,7 +409,10 @@ class _TabelasState extends State<_Tabelas> {
 
   void _carregar(TabelaInss inss, TabelaIrrf irrf) {
     _vigencia = TextEditingController(text: inss.vigencia);
-    _inss = [for (final f in inss.faixas) (TextEditingController(text: _reais(f.ate)), TextEditingController(text: _pct(f.aliquota)))];
+    _inss = [
+      for (final f in inss.faixas)
+        (TextEditingController(text: _reais(f.ate)), TextEditingController(text: _pct(f.aliquota))),
+    ];
     _irrf = [
       for (final f in irrf.faixas)
         (
@@ -443,21 +462,25 @@ class _TabelasState extends State<_Tabelas> {
       final a = ultima ? null : lerMoeda(ate.text);
       final p = _lerPct(aliquota.text);
       final d = lerMoeda(parcela.text);
-      if ((!ultima && a == null) || p == null || d == null) return mostrarMensagem(context, 'Confira os valores do IRRF.');
+      if ((!ultima && a == null) || p == null || d == null) {
+        return mostrarMensagem(context, 'Confira os valores do IRRF.');
+      }
       faixasIrrf.add(FaixaIrrf(ate: a, aliquota: p, parcelaADeduzir: d));
     }
     final dependente = lerMoeda(_dependente.text);
     final simplificado = lerMoeda(_simplificado.text);
     if (dependente == null || simplificado == null) return mostrarMensagem(context, 'Confira as deduções.');
-    widget.aoMudar(widget.perfil.copyWith(
-      tabelaInss: TabelaInss(vigencia: _vigencia.text.trim(), faixas: faixasInss),
-      tabelaIrrf: widget.perfil.tabelaIrrf.copyWith(
-        vigencia: _vigencia.text.trim(),
-        faixas: faixasIrrf,
-        deducaoPorDependente: dependente,
-        descontoSimplificado: simplificado,
+    widget.aoMudar(
+      widget.perfil.copyWith(
+        tabelaInss: TabelaInss(vigencia: _vigencia.text.trim(), faixas: faixasInss),
+        tabelaIrrf: widget.perfil.tabelaIrrf.copyWith(
+          vigencia: _vigencia.text.trim(),
+          faixas: faixasIrrf,
+          deducaoPorDependente: dependente,
+          descontoSimplificado: simplificado,
+        ),
       ),
-    ));
+    );
     mostrarMensagem(context, 'Tabelas salvas.');
   }
 
@@ -470,17 +493,17 @@ class _TabelasState extends State<_Tabelas> {
   }
 
   Widget _campo(TextEditingController c, String rotulo, {bool habilitado = true}) => Expanded(
-        child: Padding(
-          padding: const EdgeInsets.only(right: Espaco.p, bottom: Espaco.p),
-          child: TextField(
-            controller: c,
-            enabled: habilitado,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(labelText: rotulo, isDense: true),
-          ),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.only(right: Espaco.p, bottom: Espaco.p),
+      child: TextField(
+        controller: c,
+        enabled: habilitado,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+        decoration: InputDecoration(labelText: rotulo, isDense: true),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -490,7 +513,10 @@ class _TabelasState extends State<_Tabelas> {
       children: [
         const Text('Os valores mudam todo ano. Quando sair a tabela nova, atualize aqui; os cálculos passam a usá-la.'),
         const SizedBox(height: Espaco.m),
-        TextField(controller: _vigencia, decoration: const InputDecoration(labelText: 'Vigência')),
+        TextField(
+          controller: _vigencia,
+          decoration: const InputDecoration(labelText: 'Vigência'),
+        ),
         const SizedBox(height: Espaco.m),
         Text('INSS (progressivo)', style: titulo),
         const SizedBox(height: Espaco.p),
@@ -499,11 +525,13 @@ class _TabelasState extends State<_Tabelas> {
         Text('IRRF (mensal)', style: titulo),
         const SizedBox(height: Espaco.p),
         for (final (i, (ate, aliquota, parcela)) in _irrf.indexed)
-          Row(children: [
-            _campo(ate, i == _irrf.length - 1 ? 'Acima' : 'Até R\$', habilitado: i != _irrf.length - 1),
-            _campo(aliquota, '%'),
-            _campo(parcela, 'Deduzir R\$'),
-          ]),
+          Row(
+            children: [
+              _campo(ate, i == _irrf.length - 1 ? 'Acima' : 'Até R\$', habilitado: i != _irrf.length - 1),
+              _campo(aliquota, '%'),
+              _campo(parcela, 'Deduzir R\$'),
+            ],
+          ),
         Row(children: [_campo(_dependente, 'Por dependente R\$'), _campo(_simplificado, 'Simplificado R\$')]),
         Text(
           'Redução da Lei 15.270/2025: isenção até ${formatarMoeda(widget.perfil.tabelaIrrf.limiteIsencao)} e redução '
@@ -527,7 +555,8 @@ class _Rosto extends StatelessWidget {
     final ok = await confirmar(
       context,
       titulo: 'Apagar biometria?',
-      texto: 'O modelo do seu rosto será apagado e o consentimento, retirado. As batidas já feitas continuam. '
+      texto:
+          'O modelo do seu rosto será apagado e o consentimento, retirado. As batidas já feitas continuam. '
           'As próximas serão "sem verificação" até você cadastrar de novo.',
       confirmar: 'Apagar',
       perigoso: true,
@@ -551,10 +580,12 @@ class _Rosto extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           leading: Icon(modelo == null ? Icons.face_retouching_off : Icons.verified_user),
           title: Text(modelo == null ? 'Nenhum rosto cadastrado' : 'Rosto cadastrado'),
-          subtitle: Text([
-            if (modelo != null) 'Em ${formatarData(modelo.cadastradoEm)} · ${modelo.amostras} amostras',
-            if (consentimento != null) 'Consentimento em ${formatarData(consentimento)}',
-          ].join('\n')),
+          subtitle: Text(
+            [
+              if (modelo != null) 'Em ${formatarData(modelo.cadastradoEm)} · ${modelo.amostras} amostras',
+              if (consentimento != null) 'Consentimento em ${formatarData(consentimento)}',
+            ].join('\n'),
+          ),
         ),
         const Text('Guardamos só medidas numéricas (cifradas pelo sistema). Nenhuma foto é salva ou enviada.'),
         const SizedBox(height: Espaco.m),
@@ -583,13 +614,16 @@ class _Backup extends StatelessWidget {
     final ponto = context.read<PontoController>();
     final agora = context.read<Relogio>().agora();
     final texto = gerarBackup(perfil: ponto.perfil, batidas: ponto.batidas, agora: agora);
-    final nome = 'expediente-backup-${agora.year}-${agora.month.toString().padLeft(2, '0')}-'
+    final nome =
+        'expediente-backup-${agora.year}-${agora.month.toString().padLeft(2, '0')}-'
         '${agora.day.toString().padLeft(2, '0')}.json';
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile.fromData(Uint8List.fromList(utf8.encode(texto)), mimeType: 'application/json', name: nome)],
-      fileNameOverrides: [nome],
-      subject: 'Backup do Expediente',
-    ));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile.fromData(Uint8List.fromList(utf8.encode(texto)), mimeType: 'application/json', name: nome)],
+        fileNameOverrides: [nome],
+        subject: 'Backup do Expediente',
+      ),
+    );
   }
 
   Future<void> _importar(BuildContext context) async {
@@ -615,31 +649,35 @@ class _Backup extends StatelessWidget {
     final perfil = context.read<PerfilController>();
     await ponto.substituirTudo(conteudo.batidas);
     // O perfil do backup não traz o consentimento de biometria deste aparelho: mantém o atual.
-    await perfil.salvar(conteudo.perfil.copyWith(
-      configurado: true,
-      consentimentoBiometriaEm: () => perfil.perfil.consentimentoBiometriaEm,
-    ));
+    await perfil.salvar(
+      conteudo.perfil.copyWith(
+        configurado: true,
+        consentimentoBiometriaEm: () => perfil.perfil.consentimentoBiometriaEm,
+      ),
+    );
     if (context.mounted) mostrarMensagem(context, 'Backup restaurado.');
   }
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('Seus dados ficam só neste celular. Faça backup de vez em quando e guarde o arquivo onde quiser '
-              '(e-mail, nuvem, computador). O rosto não entra no backup.'),
-          const SizedBox(height: Espaco.m),
-          FilledButton.icon(
-            onPressed: () => _exportar(context),
-            icon: const Icon(Icons.upload_file),
-            label: const Text('Exportar backup'),
-          ),
-          const SizedBox(height: Espaco.p),
-          OutlinedButton.icon(
-            onPressed: () => _importar(context),
-            icon: const Icon(Icons.download),
-            label: const Text('Importar backup'),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text(
+        'Seus dados ficam só neste celular. Faça backup de vez em quando e guarde o arquivo onde quiser '
+        '(e-mail, nuvem, computador). O rosto não entra no backup.',
+      ),
+      const SizedBox(height: Espaco.m),
+      FilledButton.icon(
+        onPressed: () => _exportar(context),
+        icon: const Icon(Icons.upload_file),
+        label: const Text('Exportar backup'),
+      ),
+      const SizedBox(height: Espaco.p),
+      OutlinedButton.icon(
+        onPressed: () => _importar(context),
+        icon: const Icon(Icons.download),
+        label: const Text('Importar backup'),
+      ),
+    ],
+  );
 }

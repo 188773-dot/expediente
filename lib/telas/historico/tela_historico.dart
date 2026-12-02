@@ -57,45 +57,52 @@ class _TelaHistoricoState extends State<TelaHistorico> {
         onPressed: () => context.push(Rotas.incluirBatida(agora)),
         child: const Icon(Icons.add_alarm),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espaco.m),
-            child: SeletorMes(
-              titulo: formatarMesAno(_mes),
-              cor: AbaApp.historico.cor,
-              subtitulo: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  const Text('Saldo do mês: '),
-                  PilulaSaldo(formatarSaldo(saldoDoMes), cor: Theme.of(context).colorScheme.doSaldo(saldoDoMes)),
-                ],
+      body: LarguraDeLeitura(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.m),
+              child: SeletorMes(
+                titulo: formatarMesAno(_mes),
+                cor: AbaApp.historico.cor,
+                subtitulo: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Text('Saldo do mês: '),
+                    PilulaSaldo(formatarSaldo(saldoDoMes), cor: Theme.of(context).colorScheme.doSaldo(saldoDoMes)),
+                  ],
+                ),
+                aoVoltar: () => setState(() => _mes = _mes.somarMeses(-1)),
+                aoAvancar: podeAvancar ? () => setState(() => _mes = _mes.somarMeses(1)) : null,
               ),
-              aoVoltar: () => setState(() => _mes = _mes.somarMeses(-1)),
-              aoAvancar: podeAvancar ? () => setState(() => _mes = _mes.somarMeses(1)) : null,
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
-            child: SegmentedButton<_Visao>(
-              segments: const [
-                ButtonSegment(value: _Visao.lista, icon: Icon(Icons.view_list), label: Text('Lista')),
-                ButtonSegment(value: _Visao.calendario, icon: Icon(Icons.calendar_view_month), label: Text('Calendário')),
-              ],
-              selected: {_visao},
-              onSelectionChanged: (v) => setState(() => _visao = v.single),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espaco.m, vertical: Espaco.p),
+              child: SegmentedButton<_Visao>(
+                segments: const [
+                  ButtonSegment(value: _Visao.lista, icon: Icon(Icons.view_list), label: Text('Lista')),
+                  ButtonSegment(
+                    value: _Visao.calendario,
+                    icon: Icon(Icons.calendar_view_month),
+                    label: Text('Calendário'),
+                  ),
+                ],
+                selected: {_visao},
+                onSelectionChanged: (v) => setState(() => _visao = v.single),
+              ),
             ),
-          ),
-          Expanded(
-            child: switch (_visao) {
-              _Visao.lista => passados.isEmpty
-                  ? const EstadoVazio(icone: Icons.event_busy, titulo: 'Nenhum dia registrado neste mês')
-                  : _Lista(dias: passados.reversed.toList()),
-              _Visao.calendario => _Calendario(mes: _mes, dias: dias, primeiroRegistro: primeiroRegistro),
-            },
-          ),
-        ],
+            Expanded(
+              child: switch (_visao) {
+                _Visao.lista =>
+                  passados.isEmpty
+                      ? const EstadoVazio(icone: Icons.event_busy, titulo: 'Nenhum dia registrado neste mês')
+                      : _Lista(dias: passados.reversed.toList()),
+                _Visao.calendario => _Calendario(mes: _mes, dias: dias, primeiroRegistro: primeiroRegistro),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -108,53 +115,53 @@ class _Lista extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView.separated(
-        padding: const EdgeInsets.only(bottom: 88),
-        itemCount: dias.length,
-        separatorBuilder: (_, _) => const Divider(height: 1),
-        itemBuilder: (context, i) {
-          final dia = dias[i];
-          final horarios = dia.batidas.map((b) => formatarHorario(b.momento)).join(' · ');
-          final ajustado = dia.batidas.any((b) => b.foiAjustada || !b.verificada);
-          return ListTile(
-            onTap: () => context.go(Rotas.dia(dia.data)),
-            leading: CircleAvatar(
-              backgroundColor: AbaApp.historico.cor.withValues(alpha: dia.previsto == 0 ? 0.06 : 0.14),
-              child: Text(
-                '${dia.data.day}',
-                style: TextStyle(color: AbaApp.historico.cor, fontWeight: FontWeight.w700),
-              ),
-            ),
-            title: Text(
-              '${nomesDiasSemana[dia.data.weekday]}${dia.feriado ? ' · feriado' : ''}'
-              '${dia.situacao == SituacaoDia.presumido ? ' · antes do app' : ''}',
-            ),
-            subtitle: Text(switch (dia) {
-              ResumoDia(temBatidas: true) => horarios,
-              ResumoDia(situacao: SituacaoDia.presumido) => 'Considerado cumprido',
-              ResumoDia(previsto: 0) => 'Folga',
-              _ => 'Sem batidas (falta)',
-            }),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
+    padding: const EdgeInsets.only(bottom: 88),
+    itemCount: dias.length,
+    separatorBuilder: (_, _) => const Divider(height: 1),
+    itemBuilder: (context, i) {
+      final dia = dias[i];
+      final horarios = dia.batidas.map((b) => formatarHorario(b.momento)).join(' · ');
+      final ajustado = dia.batidas.any((b) => b.foiAjustada || !b.verificada);
+      return ListTile(
+        onTap: () => context.go(Rotas.dia(dia.data)),
+        leading: CircleAvatar(
+          backgroundColor: AbaApp.historico.cor.withValues(alpha: dia.previsto == 0 ? 0.06 : 0.14),
+          child: Text(
+            '${dia.data.day}',
+            style: TextStyle(color: AbaApp.historico.cor, fontWeight: FontWeight.w700),
+          ),
+        ),
+        title: Text(
+          '${nomesDiasSemana[dia.data.weekday]}${dia.feriado ? ' · feriado' : ''}'
+          '${dia.situacao == SituacaoDia.presumido ? ' · antes do app' : ''}',
+        ),
+        subtitle: Text(switch (dia) {
+          ResumoDia(temBatidas: true) => horarios,
+          ResumoDia(situacao: SituacaoDia.presumido) => 'Considerado cumprido',
+          ResumoDia(previsto: 0) => 'Folga',
+          _ => 'Sem batidas (falta)',
+        }),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(formatarDuracao(dia.trabalhado), style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(formatarDuracao(dia.trabalhado), style: const TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (dia.alertas.isNotEmpty)
-                      Icon(Icons.warning_amber_rounded, size: 16, color: Theme.of(context).colorScheme.atencao),
-                    if (ajustado) const Icon(Icons.edit_note, size: 16),
-                    const SizedBox(width: 2),
-                    PilulaSaldo(formatarSaldo(dia.saldo), cor: Theme.of(context).colorScheme.doSaldo(dia.saldo)),
-                  ],
-                ),
+                if (dia.alertas.isNotEmpty)
+                  Icon(Icons.warning_amber_rounded, size: 16, color: Theme.of(context).colorScheme.atencao),
+                if (ajustado) const Icon(Icons.edit_note, size: 16),
+                const SizedBox(width: 2),
+                PilulaSaldo(formatarSaldo(dia.saldo), cor: Theme.of(context).colorScheme.doSaldo(dia.saldo)),
               ],
             ),
-          );
-        },
+          ],
+        ),
       );
+    },
+  );
 }
 
 class _Calendario extends StatelessWidget {
@@ -174,7 +181,9 @@ class _Calendario extends StatelessWidget {
         Row(
           children: [
             for (final d in ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'])
-              Expanded(child: Center(child: Text(d, style: tema.textTheme.labelSmall))),
+              Expanded(
+                child: Center(child: Text(d, style: tema.textTheme.labelSmall)),
+              ),
           ],
         ),
         const SizedBox(height: 4),
@@ -250,11 +259,15 @@ class _Legenda extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 12, height: 12, decoration: BoxDecoration(color: cor, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
-          Text(texto, style: Theme.of(context).textTheme.bodySmall),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 4),
+      Text(texto, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 }

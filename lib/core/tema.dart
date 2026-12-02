@@ -32,6 +32,8 @@ enum AbaApp {
 ThemeData _tema(Brightness brilho) {
   final cores = ColorScheme.fromSeed(seedColor: Marca.verdeAgua, brightness: brilho);
   final claro = brilho == Brightness.light;
+  // Tipografia padrão da plataforma (Roboto no Android, a do sistema no iPhone).
+  final texto = ThemeData(brightness: brilho, useMaterial3: true).textTheme;
   return ThemeData(
     colorScheme: cores,
     useMaterial3: true,
@@ -40,7 +42,7 @@ ThemeData _tema(Brightness brilho) {
     appBarTheme: AppBarTheme(
       backgroundColor: claro ? const Color(0xFFF5F7F6) : cores.surface,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: cores.onSurface),
+      titleTextStyle: texto.titleLarge?.copyWith(fontSize: 22, fontWeight: FontWeight.w600, color: cores.onSurface),
     ),
     cardTheme: CardThemeData(
       margin: EdgeInsets.zero,
@@ -67,10 +69,10 @@ final temaClaro = _tema(Brightness.light);
 final temaEscuro = _tema(Brightness.dark);
 
 ThemeMode modoDoTema(PreferenciaTema preferencia) => switch (preferencia) {
-      .sistema => ThemeMode.system,
-      .claro => ThemeMode.light,
-      .escuro => ThemeMode.dark,
-    };
+  .sistema => ThemeMode.system,
+  .claro => ThemeMode.light,
+  .escuro => ThemeMode.dark,
+};
 
 /// Cores com significado (saldo positivo/negativo, alerta), ajustadas ao claro e ao escuro.
 extension CoresSemanticas on ColorScheme {
@@ -82,10 +84,10 @@ extension CoresSemanticas on ColorScheme {
 
   /// Verde para saldo positivo, vermelho para negativo, neutro para zero.
   Color doSaldo(int minutos) => switch (minutos) {
-        > 0 => positivo,
-        < 0 => negativo,
-        _ => onSurfaceVariant,
-      };
+    > 0 => positivo,
+    < 0 => negativo,
+    _ => onSurfaceVariant,
+  };
 }
 
 /// Espaçamentos padrão (múltiplos de 4).
@@ -94,3 +96,11 @@ abstract final class Espaco {
   static const m = 16.0;
   static const g = 24.0;
 }
+
+/// Largura a partir da qual a tela é "larga" (tablet ou janela grande), seguindo as faixas do
+/// Material Design: até 600 dp é compacta (celular).
+const larguraTelaLarga = 600.0;
+
+/// Largura máxima do conteúdo: em telas largas, os cartões ficam numa coluna central em vez de
+/// esticar de ponta a ponta.
+const larguraMaximaConteudo = 720.0;

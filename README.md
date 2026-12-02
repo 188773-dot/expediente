@@ -5,7 +5,9 @@ ponto no próprio celular, com verificação facial, e acompanha a jornada, as h
 de horas, quanto já ganhou no mês e os seus direitos.
 
 Trabalho final de **Desenvolvimento Mobile III** (ADS/UPF), feito em Flutter 3.47 / Dart 3.13.
-O plano completo do app está em [PLANO.md](PLANO.md).
+O plano completo do app está em [PLANO.md](PLANO.md) e a documentação do trabalho (descrição,
+requisitos, tecnologias e arquitetura) está em
+[docs/Documentacao_Expediente.docx](docs/Documentacao_Expediente.docx).
 
 > O Expediente é um controle **pessoal**: serve para o trabalhador conferir o ponto da empresa.
 > Não substitui o registro oficial nem o RH, e os valores em R$ são estimativas.
@@ -34,6 +36,8 @@ Além das abas, o app tem:
 - **Modo demonstração** (Ajustes > Demonstração): preenche seis semanas com batidas de exemplo,
   com todos os casos que o app trata, e remove depois sem tocar nas batidas reais. Em Ajustes >
   Lembretes há um botão que dispara um aviso de teste em 10 segundos.
+- **Tablet:** em telas largas, as abas passam para uma barra lateral e o conteúdo fica numa coluna
+  centralizada.
 
 ## Como rodar
 
@@ -42,15 +46,15 @@ Pré-requisitos: Flutter 3.47 ou mais novo, Android Studio (Android SDK) e um ce
 ```bash
 flutter pub get
 flutter run              # no celular conectado ou no emulador
-flutter test             # 83 testes automáticos
+flutter test             # 84 testes automáticos
 flutter analyze          # análise estática (deve dizer "No issues found!")
 ```
 
 Neste computador o Flutter foi instalado em `C:\src\flutter`. Para usar o comando `flutter`,
 coloque `C:\src\flutter\bin` no PATH do Windows.
 
-- **Instalador pronto:** o APK está na página **Releases** deste repositório. Ele foi compilado para
-  o emulador (x86_64); para um celular, rode `flutter build apk --release`.
+- **Instalador pronto:** a página **Releases** deste repositório tem dois APKs:
+  `Expediente-celular-arm64.apk` (celulares) e `Expediente-emulador-x86_64.apk` (emulador).
 - **Emulador no Windows:** a pasta `apresentacao` tem atalhos para instalar o acelerador do emulador
   (uma vez), abrir um emulador chamado "Expediente" (Android 11, usando a webcam como câmera
   frontal) e instalar o APK baixado da página Releases (salve-o como `apresentacao/Expediente.apk`).
@@ -110,7 +114,7 @@ Decisões principais:
 
 ## Testes
 
-83 testes automáticos, rodando no computador (`flutter test`):
+84 testes automáticos, rodando no computador (`flutter test`):
 
 - **Domínio:** INSS e IRRF 2026 (com o exemplo conferido à mão: salário de R$ 5.900,00 → INSS
   R$ 627,51 e IRRF R$ 348,14), tolerância de 10 min, extras 50%/100%, intervalo, hora noturna,
@@ -121,8 +125,8 @@ Decisões principais:
   o banco SQLite de verdade, rodando no computador com `sqflite_common_ffi`.
 - **Estado:** registrar, batida repetida, ajuste com justificativa, agendamento de lembretes e
   widget.
-- **Telas:** boas-vindas, registrar o ponto pela tela Hoje, as 5 abas com um mês de dados, e
-  ajustar uma batida pelo histórico.
+- **Telas:** boas-vindas, registrar o ponto pela tela Hoje, as 5 abas com um mês de dados,
+  ajustar uma batida pelo histórico e o layout de tablet.
 
 Os testes de tela pegaram dois defeitos reais antes da entrega: uma legenda que estourava a
 largura do celular e um conflito de animação entre dois botões flutuantes.

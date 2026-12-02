@@ -12,6 +12,7 @@ import 'package:expediente/estado/rosto_controller.dart';
 import 'package:expediente/servicos/analisador_facial.dart';
 import 'package:expediente/telas/rosto/visor_camera.dart';
 import 'package:expediente/widgets/comuns.dart';
+import 'package:expediente/widgets/visuais.dart';
 import 'package:expediente/widgets/consentimento.dart';
 
 /// Cadastro do rosto: exige o consentimento (LGPD), captura algumas amostras e guarda só a média
@@ -41,8 +42,8 @@ class _TelaCadastroRostoState extends State<TelaCadastroRosto> {
 
   Future<void> _aceitar() async {
     await context.read<PerfilController>().atualizar(
-          (p) => p.copyWith(consentimentoBiometriaEm: () => context.read<Relogio>().agora()),
-        );
+      (p) => p.copyWith(consentimentoBiometriaEm: () => context.read<Relogio>().agora()),
+    );
     if (mounted) setState(() => _capturando = true);
   }
 
@@ -87,30 +88,32 @@ class _TelaCadastroRostoState extends State<TelaCadastroRosto> {
     final cameraDisponivel = context.read<Dependencias>().cameraDisponivel;
     return Scaffold(
       appBar: AppBar(title: const Text('Cadastrar rosto')),
-      body: ListView(
-        padding: const EdgeInsets.all(Espaco.g),
-        children: [
-          if (!_capturando) ...[
-            TermoBiometria(aceito: _aceito, aoMudar: (v) => setState(() => _aceito = v)),
-            const SizedBox(height: Espaco.m),
-            FilledButton(
-              onPressed: _aceito && cameraDisponivel ? _aceitar : null,
-              child: const Text('Continuar para a câmera'),
-            ),
-            if (!cameraDisponivel) const Aviso('Câmera indisponível neste aparelho.'),
-          ] else ...[
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: VisorCamera(aoLer: _aoLer, ativo: _amostras.length < _amostrasNecessarias),
+      body: LarguraDeLeitura(
+        child: ListView(
+          padding: const EdgeInsets.all(Espaco.g),
+          children: [
+            if (!_capturando) ...[
+              TermoBiometria(aceito: _aceito, aoMudar: (v) => setState(() => _aceito = v)),
+              const SizedBox(height: Espaco.m),
+              FilledButton(
+                onPressed: _aceito && cameraDisponivel ? _aceitar : null,
+                child: const Text('Continuar para a câmera'),
               ),
-            ),
-            const SizedBox(height: Espaco.m),
-            LinearProgressIndicator(value: _amostras.length / _amostrasNecessarias),
-            const SizedBox(height: Espaco.m),
-            Text(_dica, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleSmall),
+              if (!cameraDisponivel) const Aviso('Câmera indisponível neste aparelho.'),
+            ] else ...[
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: VisorCamera(aoLer: _aoLer, ativo: _amostras.length < _amostrasNecessarias),
+                ),
+              ),
+              const SizedBox(height: Espaco.m),
+              LinearProgressIndicator(value: _amostras.length / _amostrasNecessarias),
+              const SizedBox(height: Espaco.m),
+              Text(_dica, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleSmall),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

@@ -50,5 +50,6 @@ app.*.map.json
 # Arquivos só deste computador (não vão para o repositório)
 /PROGRESSO.md
 /docs/GUIA_APRESENTACAO.md
+/docs/ROTEIRO_VIDEO.md
 # O APK é publicado na página Releases do GitHub, não no código.
 /apresentacao/*.apk

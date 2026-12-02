@@ -20,6 +20,7 @@ import 'package:expediente/estado/rosto_controller.dart';
 import 'package:expediente/estado/sincronizador.dart';
 import 'package:expediente/servicos/notificacoes.dart';
 import 'package:expediente/servicos/widget_tela_inicial.dart';
+import 'package:expediente/widgets/visuais.dart';
 
 import '../apoio.dart';
 
@@ -69,9 +70,9 @@ class AppDeTeste {
   final notificacoes = NotificacoesEmMemoria();
   late final AppExpediente app;
 
-  Future<void> montar(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 2340);
-    tester.view.devicePixelRatio = 2.625; // ~ 411 x 891, um celular comum
+  Future<void> montar(WidgetTester tester, {Size tela = const Size(1080, 2340)}) async {
+    tester.view.physicalSize = tela; // padrão: ~ 411 x 891, um celular comum
+    tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     addTearDown(sincronizador.dispose);
     await tester.pumpWidget(app);
@@ -80,6 +81,20 @@ class AppDeTeste {
 }
 
 void main() {
+  testWidgets('tablet: barra lateral e conteúdo centralizado', (tester) async {
+    final t = AppDeTeste(perfil: perfilConfigurado());
+    await t.montar(tester, tela: const Size(3360, 2100)); // ~ 1280 x 800, tablet deitado
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    // Os cartões não esticam até a borda: ficam numa coluna de no máximo 720.
+    expect(tester.getSize(find.byType(PainelDestaque)).width, lessThanOrEqualTo(720));
+
+    await tester.tap(find.text('Dinheiro'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ganho até agora'), findsOneWidget);
+  });
+
   testWidgets('primeiro uso abre as boas-vindas e exige o salário', (tester) async {
     final t = AppDeTeste(perfil: Perfil.inicial(quinta));
     await t.montar(tester);
